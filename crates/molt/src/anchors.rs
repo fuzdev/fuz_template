@@ -106,7 +106,7 @@ pub const CI_BUILD_JOB: &str = r"  build:
           node-version: ${{ matrix.node-version }}
           cache: npm
       - run: npm ci
-      - run: npx @fuzdev/gro check --workspace --build
+      - run: npx @fuzdev/gro check --workspace --build --lint
 
 ";
 
