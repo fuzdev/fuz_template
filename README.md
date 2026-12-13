@@ -10,6 +10,8 @@ fuz_template starts a SvelteKit web app, a Rust workspace for native tools like 
 After cloning, its [molt](#molt) wizard turns the template into your project and strips the side
 you don't need. GUIs are web-only for now, with native in the future.
 
+fuz_template is part of the [Fuz stack](https://www.fuz.dev/stack)
+([intro post](https://www.fuz.dev/blog/1-fuz-is-a-free-software-stack-for-human-agency), [@fuzdev](https://github.com/fuzdev)).
 The stack's coding conventions are in the [fuz-stack skill](https://docs.fuz.dev/skills/fuz-stack),
 which you can install for your coding agent.
 
