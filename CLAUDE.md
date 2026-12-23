@@ -83,6 +83,7 @@ npm run molt # or `cargo molt`
   Node.js guide link)
 - `LICENSE` and the `license` fields - deleted (the 0BSD license is the
   template's; your project chooses its own)
+- `CONTRIBUTING.md` - deleted (it points at Fuz's guide)
 - `static/CNAME` - update or delete for your domain
 - `.github/FUNDING.yml` and `.github/ISSUE_TEMPLATE/` - update or delete
 - `README.md` and `CLAUDE.md` - regenerate for the new project, from a shared
@@ -150,12 +151,13 @@ Key behaviors:
   keeping `rust` is rejected (cargo can't load an empty workspace), and a
   prompt whose answer explicit flags already force (`--keep cli` forces the
   workspace, `--strip cli` forces stripping rust) is skipped with a note.
-  `.cargo/` (which holds only the `cargo molt` alias) and the 0BSD `LICENSE`
-  + `license` fields are deleted unconditionally — the license is fuz.dev's,
-  not the new project's (the personalized github-extras follow the same
-  reasoning). The registry lives in `crates/molt/src/features.rs` and its
-  TS twin in `molt.ts` — new features are one entry + a plan fragment in
-  each twin (the check sample configs derive from the registry).
+  `.cargo/` (which holds only the `cargo molt` alias), `CONTRIBUTING.md`, and
+  the 0BSD `LICENSE` + `license` fields are deleted unconditionally — the
+  license and the contributing guide are fuz.dev's, not the new project's
+  (the personalized github-extras follow the same reasoning). The registry
+  lives in `crates/molt/src/features.rs` and its TS twin in `molt.ts` — new
+  features are one entry + a plan fragment in each twin (the check sample
+  configs derive from the registry).
 - **Identity fields**: name (required), npm name, description, domain,
   repo url — npm name and domain only with `sveltekit` kept (the wizard asks
   them after the feature choices, and the flags are refused without it);

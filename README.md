@@ -97,6 +97,7 @@ and `template.fuz.dev` to your project name in the following files:
 - [`src/routes/about/+page.svelte`](src/routes/about/+page.svelte)
 - update or delete [`static/CNAME`](static/CNAME),
   ./.github/FUNDING.yml, and ./.github/ISSUE_TEMPLATE/
+- delete [`CONTRIBUTING.md`](CONTRIBUTING.md), which points at Fuz's guide
 
 To remove the web app for a Rust-only project, delete `src/`, `static/`,
 `package.json`, `package-lock.json`, `vite.config.ts`, `tsconfig.json`,
@@ -145,6 +146,7 @@ The plan, from the prompts or the equivalent flags:
 - regenerates `README.md` and `CLAUDE.md` for the new project
 - deletes the template's 0BSD `LICENSE` and `license` fields — the new project
   chooses its own license
+- deletes `CONTRIBUTING.md`, which points at Fuz's guide
 - keeps or strips each optional feature, by prompt or by `--keep`/`--strip`
   lists (e.g. `--strip rust` or `--keep github-extras --strip docs`):
   - `sveltekit` — the whole web app and its npm toolchain, for a Rust-only

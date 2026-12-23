@@ -74,6 +74,7 @@ const copy_template = (destination: string): void => {
 		'README.md',
 		'CLAUDE.md',
 		'LICENSE',
+		'CONTRIBUTING.md',
 		'vite.config.ts',
 		'Cargo.toml',
 		'Cargo.lock',
@@ -137,6 +138,7 @@ describe('apply', () => {
 
 		// the template's 0BSD license never ships in a molted project
 		assert.ok(!existsSync(join(dir, 'LICENSE')));
+		assert.ok(!existsSync(join(dir, 'CONTRIBUTING.md')));
 		assert.ok(!package_json.includes('"license"'));
 
 		// the TS twin ejector never ships either
@@ -233,6 +235,7 @@ describe('apply', () => {
 		assert.ok(!package_json.includes('"molt"'));
 		assert.ok(!existsSync(join(dir, 'static/CNAME')));
 		assert.ok(!existsSync(join(dir, 'LICENSE')));
+		assert.ok(!existsSync(join(dir, 'CONTRIBUTING.md')));
 		assert.ok(!existsSync(join(dir, 'src/lib/molt.ts')));
 		assert.ok(!existsSync(join(dir, 'src/test/molt.test.ts')));
 
@@ -294,6 +297,7 @@ describe('apply', () => {
 			'tsconfig.json',
 			'eslint.config.js',
 			'LICENSE',
+			'CONTRIBUTING.md',
 			'.cargo',
 			'crates/molt'
 		]) {

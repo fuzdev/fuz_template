@@ -102,6 +102,7 @@ mod tests {
             "README.md",
             "CLAUDE.md",
             "LICENSE",
+            "CONTRIBUTING.md",
             "vite.config.ts",
             "Cargo.toml",
             "Cargo.lock",
@@ -163,6 +164,7 @@ mod tests {
 
         // the template's 0BSD license never ships in a molted project
         assert!(!dir.join("LICENSE").exists());
+        assert!(!dir.join("CONTRIBUTING.md").exists());
         assert!(!package_json.contains("\"license\""));
 
         // the TS twin ejector never ships either
@@ -262,6 +264,7 @@ mod tests {
         assert!(!package_json.contains("\"molt\""));
         assert!(!dir.join("static/CNAME").exists());
         assert!(!dir.join("LICENSE").exists());
+        assert!(!dir.join("CONTRIBUTING.md").exists());
         assert!(!dir.join("src/lib/molt.ts").exists());
         assert!(!dir.join("src/test/molt.test.ts").exists());
 
@@ -322,6 +325,7 @@ mod tests {
             "tsconfig.json",
             "eslint.config.js",
             "LICENSE",
+            "CONTRIBUTING.md",
             ".cargo",
             "crates/molt",
         ] {

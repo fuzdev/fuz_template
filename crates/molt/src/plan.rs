@@ -120,6 +120,10 @@ pub fn build_plan(config: &MoltConfig) -> Vec<Action> {
     plan.push(Action::DeleteFile {
         path: PathBuf::from("LICENSE"),
     });
+    // the contributing guide points at fuz.dev's, not the new project's
+    plan.push(Action::DeleteFile {
+        path: PathBuf::from("CONTRIBUTING.md"),
+    });
     plan.push(replace_once(
         ".gitattributes",
         anchors::GITATTRIBUTES_MOLT_NOTE,

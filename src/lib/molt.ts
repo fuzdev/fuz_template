@@ -873,6 +873,8 @@ export const build_plan = (config: MoltConfig, templates: Templates): Array<Acti
 
 	// the template's 0BSD license is fuz.dev's, not the new project's
 	plan.push({ kind: 'delete_file', path: 'LICENSE' });
+	// the contributing guide points at fuz.dev's, not the new project's
+	plan.push({ kind: 'delete_file', path: 'CONTRIBUTING.md' });
 	plan.push(
 		replace_once(
 			'.gitattributes',
