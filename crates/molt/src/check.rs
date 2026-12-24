@@ -141,6 +141,7 @@ mod tests {
     use std::path::PathBuf;
 
     use super::*;
+    use crate::plan::Action;
 
     #[test]
     fn anchors_match_the_template() {
@@ -156,5 +157,39 @@ mod tests {
             "template drifted from molt's anchors:\n{}",
             [issues.drift, issues.conflicts].concat().join("\n")
         );
+    }
+
+    /// A file that names `app_cli` and isn't in the plan ships with the old name.
+    #[test]
+    fn the_plan_renames_app_cli_in_every_file_that_names_it() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let [config, ..] = sample_configs();
+        let mut planned: Vec<PathBuf> = build_plan(&config)
+            .into_iter()
+            .filter_map(|action| match action {
+                Action::ReplaceAll { path, from, .. } if from == anchors::APP_CLI_TOKEN => {
+                    Some(path)
+                }
+                _ => None,
+            })
+            .collect();
+        let mut named = Vec::new();
+        let mut dirs = vec![PathBuf::from("crates/app_cli")];
+        while let Some(dir) = dirs.pop() {
+            for entry in fs::read_dir(root.join(&dir)).unwrap() {
+                let entry = entry.unwrap();
+                let path = dir.join(entry.file_name());
+                if entry.file_type().unwrap().is_dir() {
+                    dirs.push(path);
+                } else if String::from_utf8_lossy(&fs::read(root.join(&path)).unwrap())
+                    .contains(anchors::APP_CLI_TOKEN)
+                {
+                    named.push(path);
+                }
+            }
+        }
+        planned.sort();
+        named.sort();
+        assert_eq!(planned, named);
     }
 }

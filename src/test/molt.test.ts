@@ -8,12 +8,13 @@ import {
 	copyFileSync,
 	existsSync,
 	mkdirSync,
+	readdirSync,
 	readFileSync,
 	rmSync,
 	writeFileSync
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assert, describe, test } from 'vitest';
 import { format_file } from '@fuzdev/gro/format_file.ts';
@@ -360,6 +361,22 @@ describe('apply', () => {
 });
 
 describe('plan', () => {
+	// a file that names `app_cli` and isn't in the plan ships with the old name
+	test('renames app_cli in every file that names it', () => {
+		const planned = build_plan(sample_configs()[0], load_templates(repo_root)).flatMap((action) =>
+			action.kind === 'replace_all' && action.from === 'app_cli' ? [action.path] : []
+		);
+		const named = readdirSync(join(repo_root, 'crates/app_cli'), {
+			recursive: true,
+			withFileTypes: true
+		})
+			.filter((entry) => entry.isFile())
+			.map((entry) => join(entry.parentPath, entry.name))
+			.filter((path) => readFileSync(path, 'utf8').includes('app_cli'))
+			.map((path) => relative(repo_root, path));
+		assert.deepEqual(planned.sort(), named.sort());
+	});
+
 	test('lines_with_prefix matches whole lines', () => {
 		const content = '{\n  "a": "^1.0.0",\nx  "a": "mid",\n  "a": "^2.0.0"';
 		// only line starts count, not the prefix mid-line
