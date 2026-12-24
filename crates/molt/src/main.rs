@@ -537,7 +537,7 @@ fn print_next_steps(config: &MoltConfig, clean: bool) {
     println!("  git status   # review what changed");
     if config.keeps(features::SVELTEKIT) {
         println!("  npm i        # refresh package-lock.json for the new name");
-        println!("  gro check    # typecheck, test, lint, format");
+        println!("  gro check    # typecheck, test, format");
     } else {
         println!(
             "  rm -rf node_modules .svelte-kit .gro  # the npm toolchain's untracked leftovers, if present"

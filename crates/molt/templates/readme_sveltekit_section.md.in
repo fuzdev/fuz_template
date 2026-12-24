@@ -11,7 +11,7 @@ and [Gro](https://github.com/fuzdev/gro).
 ```bash
 npm i
 npm run dev # or `gro dev`
-gro check   # typecheck, test, lint, format check
+gro check   # typecheck, test, format check
 gro build
 gro deploy  # build, commit, and push to the `deploy` branch, e.g. for GitHub Pages
 ```

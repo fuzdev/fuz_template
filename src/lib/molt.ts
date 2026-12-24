@@ -505,7 +505,8 @@ export const trim_url = (url: string): string => url.replace(/^[\s\u0085]+|[\s\u
  * `?query` or `#fragment` is dropped from the `ssh://` and http(s) forms
  * (the scp form keeps `?`/`#` as literal path characters), and a trailing
  * `/` or `.git` is dropped — returning `null` for anything else (a local
- * path, a bare `owner/repo`, an empty host).
+ * path, a bare `owner/repo`, an empty host, an scp form with an `@` in its
+ * path's first segment, which could follow a token).
  */
 export const to_repo_url = (url: string): string | null => {
 	const trimmed_url = trim_url(url);
@@ -517,7 +518,8 @@ export const to_repo_url = (url: string): string | null => {
 		const rest = trimmed_url.slice(scheme_end + '://'.length);
 		if (scheme === 'ssh') {
 			if (!rest.startsWith('git@')) return null;
-			const { authority, path } = split_authority(rest.slice('git@'.length));
+			const { authority: with_userinfo, path } = split_authority(rest.slice('git@'.length));
+			const authority = drop_userinfo(with_userinfo);
 			// the ssh daemon's port (even an empty one) means nothing to the
 			// web host
 			const colon = authority.lastIndexOf(':');
@@ -530,7 +532,7 @@ export const to_repo_url = (url: string): string | null => {
 		} else if (scheme === 'https' || scheme === 'http') {
 			const { authority, path } = split_authority(rest);
 			// userinfo (a user, or a token) never belongs in a web url
-			const userless = authority.slice(authority.lastIndexOf('@') + 1);
+			const userless = drop_userinfo(authority);
 			// an empty port adds nothing; a host that's only a port is none
 			const host = userless.endsWith(':') ? userless.slice(0, -1) : userless;
 			if (host === '' || host.startsWith(':')) return null;
@@ -540,8 +542,12 @@ export const to_repo_url = (url: string): string | null => {
 		}
 	} else if (trimmed_url.startsWith('git@')) {
 		const rest = trimmed_url.slice('git@'.length);
-		if (rest.search(/[:/]/) === 0 || rest === '') return null;
-		web = `https://${rest.replace(':', '/')}`;
+		const host_end = rest.search(/[:/]/);
+		const host = drop_userinfo(host_end === -1 ? rest : rest.slice(0, host_end));
+		const path = host_end === -1 ? '' : rest.slice(host_end);
+		// an `@` in the path's first segment may follow a token, as in `git@user:token@host`
+		if (host === '' || path.slice(1).split('/', 1)[0]!.includes('@')) return null;
+		web = `https://${host}${path.replace(':', '/')}`;
 	} else {
 		return null;
 	}
@@ -550,6 +556,10 @@ export const to_repo_url = (url: string): string | null => {
 	const separator = web.indexOf('://');
 	return separator !== -1 && web.length > separator + '://'.length ? web : null;
 };
+
+/** Drops everything through an authority's last `@`: a user, or a user and a token. */
+const drop_userinfo = (authority: string): string =>
+	authority.slice(authority.lastIndexOf('@') + 1);
 
 /**
  * Splits a url's remainder after `scheme://` into its authority, which ends

@@ -97,8 +97,8 @@ const read = (root: string, path: string): string => readFileSync(join(root, pat
 /**
  * Asserts every `.svelte`/`.ts` file the applied `plan` wrote is already
  * formatted, so molted projects pass `gro check`'s format step. Uses gro's
- * in-process formatter, backed by tsv's native addon. The twins' output is
- * byte-identical, so this covers the Rust twin too.
+ * in-process formatter, backed by tsv's native addon. It covers this twin only: no
+ * test compares the Rust twin's output with it.
  */
 const assert_formatted = (dir: string, plan: Array<Action>): void => {
 	for (const action of plan) {
@@ -795,6 +795,15 @@ describe('git', () => {
 			['https://github.com/me/demo_app?tab=readme#top', 'https://github.com/me/demo_app'],
 			// an empty ssh port is dropped too
 			['ssh://git@git.example.com:/me/demo_app', 'https://git.example.com/me/demo_app'],
+			// userinfo past the `git@` is dropped too
+			['ssh://git@user:token@github.com/me/demo_app', 'https://github.com/me/demo_app'],
+			['ssh://git@user@git.example.com:2222/me/demo_app', 'https://git.example.com/me/demo_app'],
+			['ssh://git@user@/me/app', null],
+			['git@user@github.com:me/demo_app', 'https://github.com/me/demo_app'],
+			// and refused where the scp form reads it as the path
+			['git@user:token@github.com:me/demo_app', null],
+			['git@user:token@github.com/me/demo_app', null],
+			['git@github.com:me/demo@app', 'https://github.com/me/demo@app'],
 			['me/demo_app', null],
 			['https://', null],
 			['', null]

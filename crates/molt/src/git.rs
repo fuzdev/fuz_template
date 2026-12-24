@@ -48,13 +48,15 @@ pub fn trim_url(url: &str) -> &str {
 /// `?query` or `#fragment` is dropped from the `ssh://` and http(s) forms
 /// (the scp form keeps `?`/`#` as literal path characters), and a trailing
 /// `/` or `.git` is dropped — returning `None` for anything else (a local
-/// path, a bare `owner/repo`, an empty host).
+/// path, a bare `owner/repo`, an empty host, an scp form with an `@` in its
+/// path's first segment, which could follow a token).
 pub fn to_repo_url(url: &str) -> Option<String> {
     let url = trim_url(url);
     let web = if let Some((scheme, rest)) = url.split_once("://") {
         match scheme.to_ascii_lowercase().as_str() {
             "ssh" => {
                 let (authority, path) = split_authority(rest.strip_prefix("git@")?);
+                let authority = drop_userinfo(authority);
                 // the ssh daemon's port (even an empty one) means nothing to
                 // the web host
                 let host = match authority.rsplit_once(':') {
@@ -69,9 +71,7 @@ pub fn to_repo_url(url: &str) -> Option<String> {
             scheme @ ("https" | "http") => {
                 let (authority, path) = split_authority(rest);
                 // userinfo (a user, or a token) never belongs in a web url
-                let host = authority
-                    .rsplit_once('@')
-                    .map_or(authority, |(_, host)| host);
+                let host = drop_userinfo(authority);
                 // an empty port adds nothing; a host that's only a port is none
                 let host = host.strip_suffix(':').unwrap_or(host);
                 if host.is_empty() || host.starts_with(':') {
@@ -83,15 +83,28 @@ pub fn to_repo_url(url: &str) -> Option<String> {
         }
     } else {
         let rest = url.strip_prefix("git@")?;
-        if rest.find([':', '/']).unwrap_or(rest.len()) == 0 {
+        let (host, path) = rest.split_at(rest.find([':', '/']).unwrap_or(rest.len()));
+        let host = drop_userinfo(host);
+        // an `@` in the path's first segment may follow a token, as in
+        // `git@user:token@host`
+        let first_segment = path.get(1..).and_then(|path| path.split('/').next());
+        if host.is_empty() || first_segment.is_some_and(|segment| segment.contains('@')) {
             return None;
         }
-        format!("https://{}", rest.replacen(':', "/", 1))
+        format!("https://{host}{}", path.replacen(':', "/", 1))
     };
     let web = web.strip_suffix('/').unwrap_or(&web);
     let web = web.strip_suffix(".git").unwrap_or(web);
     let (_, host_and_path) = web.split_once("://")?;
     (!host_and_path.is_empty()).then(|| web.to_owned())
+}
+
+/// Drops everything through an authority's last `@`: a user, or a user and a
+/// token.
+fn drop_userinfo(authority: &str) -> &str {
+    authority
+        .rsplit_once('@')
+        .map_or(authority, |(_, host)| host)
 }
 
 /// Splits a url's remainder after `scheme://` into its authority, which ends
@@ -254,6 +267,27 @@ mod tests {
             (
                 "ssh://git@git.example.com:/me/demo_app",
                 Some("https://git.example.com/me/demo_app"),
+            ),
+            // userinfo past the `git@` is dropped too
+            (
+                "ssh://git@user:token@github.com/me/demo_app",
+                Some("https://github.com/me/demo_app"),
+            ),
+            (
+                "ssh://git@user@git.example.com:2222/me/demo_app",
+                Some("https://git.example.com/me/demo_app"),
+            ),
+            ("ssh://git@user@/me/app", None),
+            (
+                "git@user@github.com:me/demo_app",
+                Some("https://github.com/me/demo_app"),
+            ),
+            // and refused where the scp form reads it as the path
+            ("git@user:token@github.com:me/demo_app", None),
+            ("git@user:token@github.com/me/demo_app", None),
+            (
+                "git@github.com:me/demo@app",
+                Some("https://github.com/me/demo@app"),
             ),
             ("me/demo_app", None),
             ("https://", None),
