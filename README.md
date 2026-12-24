@@ -36,7 +36,7 @@ which you can install for your coding agent.
   - also has [a task system](https://github.com/fuzdev/gro/blob/main/src/docs/task.md)
     with [builtins](https://github.com/fuzdev/gro/blob/main/src/docs/tasks.md),
     [codegen](https://github.com/fuzdev/gro/blob/main/src/docs/gen.md),
-    and [other things](https://github.com/fuzdev/gro/tree/main/src/lib/docs)
+    and [other things](https://github.com/fuzdev/gro/tree/main/src/docs)
 - optional [utilities library `@fuzdev/fuz_util`](https://github.com/fuzdev/fuz_util)
 
 ## usage
@@ -92,12 +92,24 @@ and `template.fuz.dev` to your project name in the following files:
 
 - [`package.json`](package.json) — also remove or replace the `glyph`,
   `logo`, and `logo_alt` fields
-- [`src/routes/+layout.svelte`](src/routes/+layout.svelte)
-- [`src/routes/+page.svelte`](src/routes/+page.svelte)
+- [`src/routes/+layout.svelte`](src/routes/+layout.svelte) — also remove the
+  template logo
+- [`src/routes/+page.svelte`](src/routes/+page.svelte) — also replace the demo
+  content, which imports `Mreows.svelte`
 - [`src/routes/about/+page.svelte`](src/routes/about/+page.svelte)
 - update or delete [`static/CNAME`](static/CNAME),
   ./.github/FUNDING.yml, and ./.github/ISSUE_TEMPLATE/
 - delete [`CONTRIBUTING.md`](CONTRIBUTING.md), which points at Fuz's guide
+- delete `src/lib/Mreows.svelte` and `src/lib/Positioned.svelte`, the demo
+  components; if you keep the docs, leave at least one module in `src/lib/`,
+  since the API docs prerender a page per module
+- rewrite `README.md` and `CLAUDE.md` for the new project
+- remove molt's notes from `.gitattributes` and `.github/workflows/check.yml`
+- delete molt, whose tests fail once the files above change: `src/lib/molt.ts`,
+  `src/test/molt.test.ts`, the `molt` script in `package.json`, `.cargo/`, and
+  `crates/molt/` with its entry in `members` in `Cargo.toml`
+- replace `static/logo.svg` and `static/favicon.png`, which carry the
+  template's spider
 
 To remove the web app for a Rust-only project, delete `src/`, `static/`,
 `package.json`, `package-lock.json`, `vite.config.ts`, `tsconfig.json`,
@@ -124,8 +136,8 @@ project, replace the copyright holder with your own; or swap in
 ## molt
 
 molt is a wizard that transforms this clone into your own project, then
-deletes itself. It ships as twin implementations at full behavior parity —
-same flags, same prompts, byte-identical results — so either toolchain
+deletes itself. It ships as twin implementations with the same flags, the
+same prompts, and byte-identical results, so either toolchain
 suffices: `src/lib/molt.ts` runs on Node, and the `molt` crate comes with
 the template's Rust workspace.
 
@@ -154,8 +166,9 @@ The plan, from the prompts or the equivalent flags:
   - `rust` — the whole workspace, for a web-only project; a project keeps
     `sveltekit`, `rust`, or both, never neither
   - `cli` — the starter crate at [`crates/app_cli`](crates/app_cli), renamed
-    to the project name; it rides with `rust`, and stripping `cli` alone is
-    rejected because a kept workspace needs a crate
+    to the project name; it rides with `rust`, since a kept workspace needs a
+    crate: with `--strip cli` alone, the wizard strips `rust` too, and a
+    non-interactive run is rejected
   - `docs` — the docs system; keeping it needs a repository url (the API
     docs link to source) from `--repo` or a git origin that isn't the
     template's, and the wizard asks when there's none

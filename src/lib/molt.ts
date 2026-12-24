@@ -2,8 +2,9 @@
 // deletes itself. Run `npm run molt` (flags after `--`, e.g.
 // `npm run molt -- --help`).
 //
-// This is the TS twin of the Rust implementation in `crates/molt`, at full
-// behavior parity, so ejecting never requires a Rust toolchain. The twins
+// This is the TS twin of the Rust implementation in `crates/molt`, with the
+// same behavior apart from the gaps in the `TODO` above `question`, so
+// ejecting never requires a Rust toolchain. The twins
 // share identifier-level naming (sections below mirror the crate's modules)
 // and are each self-verifying against the working tree: `src/test/molt.test.ts`
 // checks this file's anchors, the crate's tests check its own, and both run
