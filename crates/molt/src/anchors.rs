@@ -90,7 +90,7 @@ pub const CI_BUILD_JOB: &str = r"  build:
 
     strategy:
       matrix:
-        node-version: ['24.14']
+        node-version: ['26.15']
 
     steps:
       # persist-credentials: false keeps the GITHUB_TOKEN out of .git/config, so a
